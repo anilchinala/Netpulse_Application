@@ -1,10 +1,21 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from app.db.models import create_tables
 from app.routes.devices import router
 from app.services.device_service import DeviceAlreadyExistsError, DeviceNotFoundError
 
-app = FastAPI(title="NetPulse")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    create_tables()
+    yield
+
+
+app = FastAPI(title="NetPulse", lifespan=lifespan)
 app.include_router(router)
 
 
