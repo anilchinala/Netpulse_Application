@@ -1,14 +1,17 @@
 from typing import Annotated
 
+import structlog
 from fastapi import APIRouter, Depends, status
 
 from app.db.dependencies import get_device_service
+from app.logging_config import safe_device_id
 from app.models import AlertResponse, DeviceCreate, DeviceResponse, DeviceSummary, ProbeResponse, StatusUpdate
 from app.services.device_service import DeviceService
 from app.services.probe import simulate_device_probe
 
 router = APIRouter()
 ServiceDependency = Annotated[DeviceService, Depends(get_device_service)]
+logger = structlog.get_logger("netpulse.routes")
 
 
 def verify_probe_device(device_id: str, service: ServiceDependency) -> str:
@@ -19,6 +22,7 @@ def verify_probe_device(device_id: str, service: ServiceDependency) -> str:
 @router.post("/devices", response_model=DeviceResponse, status_code=status.HTTP_201_CREATED,
              responses={409: {"description": "Device already exists"}})
 def register_device(device: DeviceCreate, service: ServiceDependency) -> DeviceResponse:
+    logger.info("device_registration_requested", device_id=safe_device_id(device.device_id))
     return service.register_device(device)
 
 
