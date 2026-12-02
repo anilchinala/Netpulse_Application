@@ -19,6 +19,12 @@ python -m pytest -q
 
 Device and alert data are stored only in memory and reset when the application process restarts.
 
+`GET /devices/summary` reports device counts and sorted unique types. `GET /devices/{device_id}/probe` simulates a network wait without contacting a device, changing its status, or recording an alert. Compare sequential and concurrent waits with:
+
+```bash
+python -m examples.async_probe_demo
+```
+
 ## Architecture
 
 This is a modular monolith: the routes, service, repository, and event hook run together as one application. Routes handle HTTP, the service enforces business rules, the repository owns storage, and the event hook records offline alerts. A later database repository can implement the same operations without changing the service's business rules.
