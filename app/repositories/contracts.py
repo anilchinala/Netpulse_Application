@@ -1,9 +1,13 @@
+"""Repository interface shared by in-memory and SQLAlchemy implementations."""
+
 from typing import Protocol
 
 from app.models import AlertResponse, DeviceCreate, DeviceResponse, DeviceStatus
 
 
 class DeviceRepository(Protocol):
+    """Define storage operations required by DeviceService."""
+
     def add_device(self, device: DeviceCreate) -> DeviceResponse: ...
 
     def list_devices(self) -> list[DeviceResponse]: ...

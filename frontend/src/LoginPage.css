@@ -1,0 +1,35 @@
+.login-screen { position: relative; display: grid; min-height: 100vh; place-items: center; overflow: hidden; padding: 36px 20px; color: #e8efe9; background: #182622; }
+.login-grid { position: absolute; inset: 0; opacity: .22; background-image: linear-gradient(rgba(185,218,191,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(185,218,191,.13) 1px, transparent 1px); background-size: 46px 46px; mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+.login-screen::before { position: absolute; top: 12%; right: 12%; width: min(28vw, 350px); aspect-ratio: 1; border: 1px solid #6f9c7d50; border-radius: 50%; content: ""; box-shadow: 0 0 0 36px #6f9c7d0d, 0 0 0 72px #6f9c7d0a; }
+.login-shell { position: relative; width: min(100%, 410px); padding: 31px 34px 23px; border: 1px solid #50635a; border-radius: 7px; background: #202f2a; box-shadow: 0 24px 80px #07110e70; animation: login-arrive .42s ease-out both; }
+.login-brand { display: flex; align-items: center; gap: 11px; }
+.login-brand-mark { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 7px; color: #172620; background: #b7e5a5; }
+.login-brand strong { display: block; color: #fff; font-size: 19px; line-height: 1.15; }
+.login-brand small { display: block; margin-top: 5px; color: #9eafa3; font-family: "IBM Plex Mono", monospace; font-size: 8px; }
+.login-rule { display: flex; gap: 5px; margin: 25px 0 28px; }
+.login-rule span { height: 2px; background: #81ad87; }
+.login-rule span:first-child { width: 45px; }
+.login-rule span:nth-child(2) { width: 12px; opacity: .55; }
+.login-rule span:last-child { width: 5px; opacity: .3; }
+.login-kicker { display: inline-flex; align-items: center; gap: 7px; color: #a3c6a5; font-family: "IBM Plex Mono", monospace; font-size: 9px; font-weight: 600; }
+.login-heading h1 { margin-top: 11px; color: #f3f6f2; font-size: 27px; letter-spacing: 0; }
+.login-heading p { margin-top: 8px; color: #aab9ae; font-size: 13px; }
+.login-form { display: grid; gap: 9px; margin-top: 27px; }
+.login-form > label { margin-top: 7px; color: #d3ded5; font-size: 11px; font-weight: 700; }
+.login-form > input, .password-field { width: 100%; height: 43px; border: 1px solid #53675c; border-radius: 4px; background: #17231f; color: #f2f6f2; }
+.login-form > input { padding: 0 12px; font: inherit; font-size: 13px; }
+.password-field { display: flex; align-items: center; gap: 10px; padding: 0 10px; color: #9bb19f; }
+.password-field:focus-within, .login-form > input:focus { outline: 2px solid #8cc39a; outline-offset: 2px; }
+.password-field input { width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; color: inherit; background: transparent; font: inherit; font-size: 13px; }
+.password-toggle { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 4px; color: #adbcaf; background: transparent; cursor: pointer; }
+.password-toggle:hover:not(:disabled) { color: #fff; background: #344840; }
+.login-submit { min-height: 43px; margin-top: 14px; border: 1px solid #c5e1b5; border-radius: 4px; color: #1c3025; background: #b7e5a5; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+.login-submit:hover:not(:disabled) { background: #c6edb7; }
+.login-submit:disabled { opacity: .55; cursor: not-allowed; }
+.login-error { padding: 9px 10px; border-left: 3px solid #d88a6a; color: #ffd5c4; background: #442f29; font-size: 12px; }
+.login-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 26px; padding-top: 15px; border-top: 1px solid #405249; color: #84988b; font-family: "IBM Plex Mono", monospace; font-size: 8px; }
+.login-caption { position: absolute; right: 20px; bottom: 17px; color: #819187; font-family: "IBM Plex Mono", monospace; font-size: 8px; }
+.login-caption span { padding: 0 5px; color: #b3d29f; }
+@keyframes login-arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 480px) { .login-shell { padding: 25px 22px 19px; } .login-screen::before { top: 7%; right: -25%; width: 55vw; } .login-footer { font-size: 7px; } }
+@media (prefers-reduced-motion: reduce) { .login-shell { animation: none; } }

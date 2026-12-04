@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetPulse | Project Guide for New Developers</title>
+<style>
+  :root { --ink:#1d302b; --muted:#586b63; --green:#245541; --mint:#eaf3ec; --line:#d7e1da; --paper:#fff; --soft:#f5f8f5; --orange:#b36c45; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:#e9efea; font:10.4pt/1.53 "DejaVu Sans", "Liberation Sans", sans-serif; }
+  main { width:210mm; margin:18px auto; padding:19mm 19mm 20mm; background:var(--paper); box-shadow:0 10px 38px #24372d22; }
+  h1,h2,h3,p { margin-top:0; }
+  h1 { margin:0 0 12px; font-size:32pt; line-height:1.08; letter-spacing:0; color:#173c2c; }
+  h2 { margin:0 0 12px; padding-bottom:6px; border-bottom:2px solid var(--line); font-size:19pt; color:#204d38; page-break-after:avoid; }
+  h3 { margin:17px 0 6px; font-size:12pt; color:#245541; page-break-after:avoid; }
+  p { margin-bottom:9px; }
+  a { color:#245541; text-decoration:none; }
+  .cover { min-height:245mm; display:flex; flex-direction:column; justify-content:space-between; page-break-after:always; }
+  .kicker,.eyebrow { color:var(--orange); font-size:9pt; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
+  .cover-title { margin-top:55mm; }
+  .cover-title p { max-width:135mm; color:var(--muted); font-size:15pt; }
+  .cover-band { margin-top:15mm; padding:14px 18px; border-left:5px solid #78a27e; background:var(--mint); }
+  .cover-meta { padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:9pt; }
+  section { margin:0 0 23px; }
+  .page-start { page-break-before:always; }
+  .lead { color:var(--muted); font-size:11.5pt; }
+  .callout { margin:12px 0; padding:11px 14px; border-left:4px solid #83a887; background:var(--soft); }
+  .warning { border-left-color:var(--orange); background:#fbf4ef; }
+  .diagram { margin:12px 0 16px; padding:12px 15px; border:1px solid var(--line); border-radius:5px; background:#f7faf7; white-space:pre-wrap; font:9pt/1.6 "DejaVu Sans Mono", monospace; }
+  table { width:100%; margin:10px 0 15px; border-collapse:collapse; font-size:9pt; }
+  th { padding:7px 8px; background:#eaf2eb; color:#244b37; text-align:left; }
+  td { padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr { page-break-inside:avoid; }
+  code { padding:1px 3px; border-radius:3px; background:#f0f3f0; font:9pt "DejaVu Sans Mono", monospace; overflow-wrap:anywhere; }
+  pre { margin:9px 0 13px; padding:11px 13px; border-radius:4px; background:#f1f5f1; font:8.6pt/1.5 "DejaVu Sans Mono", monospace; white-space:pre-wrap; }
+  ul,ol { margin:6px 0 12px; padding-left:22px; }
+  li { margin:3px 0; }
+  .small { color:var(--muted); font-size:9pt; }
+  .file { color:#234f39; font:8.8pt "DejaVu Sans Mono", monospace; }
+  .pill { display:inline-block; margin:2px 3px 2px 0; padding:3px 7px; border-radius:3px; background:var(--mint); color:#245541; font-size:8pt; font-weight:700; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .card { padding:11px 12px; border:1px solid var(--line); background:white; page-break-inside:avoid; }
+  .endpoint { font: bold 9pt "DejaVu Sans Mono", monospace; color:#244b37; }
+  .toc li { margin:5px 0; }
+  @page { size:A4; margin:15mm 17mm 17mm; @bottom-left { content:"NETPULSE  /  PROJECT GUIDE"; color:#728279; font:8pt "DejaVu Sans", sans-serif; } @bottom-right { content:"Page " counter(page); color:#728279; font:8pt "DejaVu Sans", sans-serif; } }
+  @media print { body { background:white; } main { width:auto; margin:0; padding:0; box-shadow:none; } .cover { min-height:265mm; } }
+</style>
+</head>
+<body><main>
+<div class="cover">
+  <div>
+    <div class="kicker">A developer onboarding guide</div>
+    <div class="cover-title">
+      <h1>NetPulse</h1>
+      <p>How the project works, how its files fit together, and how to follow a request from the screen all the way to the database.</p>
+      <div class="cover-band"><strong>Written for a new developer</strong><br>Plain-English explanations, Python basics, architecture maps, request workflows, and a file-by-file guide.</div>
+    </div>
+  </div>
+  <div class="cover-meta">Project: NetPulse network-device inventory and status dashboard<br>Prepared from the source files in this workspace<br>December 2026</div>
+</div>
+
+<section>
+  <div class="eyebrow">Start here</div><h2>How to Use This Guide</h2>
+  <p class="lead">NetPulse is a small web application for keeping a list of network devices, viewing their status, and recording an alert when a device changes from online to offline.</p>
+  <p>You do not need to understand every file before you can understand the application. Start with the two maps below. Then read the workflow that matches the feature you are following. The file guide at the end explains each source, test, example, and configuration file.</p>
+  <div class="callout"><strong>Important reality check:</strong> the current probe is a simulation. It waits briefly and returns a fixed “reachable” result. It does not ping, connect to, or otherwise contact real network equipment.</div>
+  <h3>Contents</h3>
+  <ol class="toc"><li>What the application does</li><li>Architecture and how data moves</li><li>Python concepts used in this project</li><li>Features and API endpoints</li><li>Detailed request workflows</li><li>Database, alerts, logging, and errors</li><li>Advanced SQLite analytics</li><li>Authentication and secure coding</li><li>Frontend workflow</li><li>File-by-file guide</li><li>How to run and test the project</li><li>Known limits and glossary</li></ol>
+  <div class="callout warning"><strong>Security status:</strong> backend authentication, role checks, and frontend login are implemented. Accounts are not created automatically. Do not expose this development application to an untrusted network.</div>
+</section>
+
+<section class="page-start">
+  <div class="eyebrow">01 / Purpose</div><h2>What NetPulse Does</h2>
+  <p>NetPulse provides a browser dashboard and a JSON API for a device inventory. A device has an ID, a name, a type, an IPv4 address, and a status. Supported types are router, switch, and server. Supported statuses are online and offline.</p>
+  <ul><li>Add a device after checking its fields.</li><li>List devices, search by ID/name/IP, filter by status or type, and paginate results.</li><li>Show total, online, and offline counts.</li><li>Change a device status. A transition from online to offline creates one alert.</li><li>View saved alerts and request a simulated probe.</li></ul>
+  <p>The React dashboard is the human-facing interface. FastAPI exposes the same capabilities as HTTP endpoints. SQLite stores the normal application's data in <code>netpulse.db</code>.</p>
+  <div class="callout"><strong>One application, two interfaces:</strong> the dashboard calls the API; it does not read the SQLite file itself. The API and service are the source of the business rules.</div>
+</section>
+
+<section>
+  <div class="eyebrow">02 / Shape of the system</div><h2>Architecture at a Glance</h2>
+  <p>NetPulse is a <strong>modular monolith</strong>: its backend pieces run together in one Python application, but responsibilities are divided into modules. This keeps the code organized without introducing a separate service for each layer.</p>
+  <div class="diagram">PERSON USING THE DASHBOARD
+        |
+        v
+React UI  (frontend/src/App.jsx, DeviceForm.jsx)
+        |
+        v
+API helper  (frontend/src/api.js)
+        |
+        v
+Vite /api proxy  (frontend/vite.config.js, development only)
+        |
+        v
+FastAPI routes  (app/routes/devices.py)
+        |
+        v
+DeviceService  (app/services/device_service.py)
+        |                         \
+        v                          v
+SQLAlchemy repository       Offline-alert event helper
+(app/repositories/           (app/events.py)
+ sqlalchemy_device_repository.py)  |
+        |                          |
+        +-------------+------------+
+                      v
+             SQLAlchemy Session
+             (app/db/database.py)
+                      |
+                      v
+               SQLite database
+                 netpulse.db</div>
+  <h3>What each layer owns</h3>
+  <table><thead><tr><th>Layer</th><th>Responsibility</th><th>Where it lives</th></tr></thead><tbody>
+  <tr><td>Frontend</td><td>Draws the dashboard, gathers user input, shows loading and errors, and calls the API.</td><td><span class="file">frontend/src/</span></td></tr>
+  <tr><td>HTTP routes</td><td>Defines URLs, methods, query/path/body inputs, response models, and dependency injection.</td><td><span class="file">app/routes/devices.py</span></td></tr>
+  <tr><td>Service</td><td>Applies business rules such as uniqueness, filtering, summaries, and alert creation.</td><td><span class="file">app/services/device_service.py</span></td></tr>
+  <tr><td>Repository</td><td>Reads and writes device and alert records. It hides storage details from the service.</td><td><span class="file">app/repositories/</span></td></tr>
+  <tr><td>Database</td><td>Defines tables, opens sessions, and commits or rolls back each request's work.</td><td><span class="file">app/db/</span></td></tr>
+  <tr><td>Cross-cutting support</td><td>Logs, request IDs, startup setup, and event helper functions.</td><td><span class="file">app/main.py</span>, <span class="file">app/logging_config.py</span>, <span class="file">app/events.py</span></td></tr>
+  </tbody></table>
+  <h3>The key dependency chain</h3>
+  <p>A route asks FastAPI for <code>DeviceService</code>. The provider in <code>app/db/dependencies.py</code> builds it with <code>SQLAlchemyDeviceRepository</code>, which uses the request's SQLAlchemy session. The service depends on the repository contract, not on the details of an HTTP request.</p>
+</section>
+
+<section class="page-start">
+  <div class="eyebrow">03 / Python foundations</div><h2>Python Concepts You Will See</h2>
+  <table><thead><tr><th>Concept</th><th>Simple explanation</th><th>NetPulse example</th></tr></thead><tbody>
+  <tr><td>Module</td><td>A Python file that can define reusable code.</td><td><code>app/services/device_service.py</code></td></tr>
+  <tr><td>Package</td><td>A folder of related Python modules. <code>__init__.py</code> marks it as a package.</td><td><code>app/services/</code>, <code>app/db/</code></td></tr>
+  <tr><td>Import</td><td>Brings a name from another module into the current module.</td><td><code>from app.models import DeviceCreate</code></td></tr>
+  <tr><td>Class / object</td><td>A class describes a kind of object; an object is one usable instance.</td><td><code>DeviceService(repository)</code></td></tr>
+  <tr><td>Function / method</td><td>A reusable block of work. A method is a function attached to a class.</td><td><code>register_device</code> is a service method.</td></tr>
+  <tr><td>Type hint</td><td>A note describing the expected type of a value. It helps tools and readers.</td><td><code>device_id: str</code>, <code>-> DeviceResponse</code></td></tr>
+  <tr><td>Exception</td><td>An error object that interrupts normal work until handled.</td><td><code>DeviceNotFoundError</code> becomes an HTTP 404.</td></tr>
+  <tr><td>Decorator</td><td>A marker that adds behavior to a function or class.</td><td><code>@router.get(...)</code> registers an API endpoint.</td></tr>
+  <tr><td>Generator / yield</td><td>Can provide a resource temporarily and then run cleanup.</td><td><code>get_session()</code> yields a database session, then closes it.</td></tr>
+  <tr><td>Async / await</td><td>Lets a function pause while waiting without blocking the async event loop.</td><td><code>simulate_device_probe</code> awaits a short sleep.</td></tr>
+  <tr><td>Context manager</td><td>Runs setup and cleanup around a block, including when errors happen.</td><td><code>with session:</code> patterns in the examples/tests.</td></tr>
+  <tr><td>List / dict / set</td><td>Common built-in collections: ordered items, key/value lookup, unique values.</td><td>Device lists, counts by status, unique device types.</td></tr>
+  </tbody></table>
+  <h3>Why Pydantic models matter</h3>
+  <p>In <code>app/models.py</code>, a Pydantic model describes and checks structured data. <code>DeviceCreate</code> validates incoming registration data. For example, the IP address must be IPv4, type and status must be from fixed allowed choices, and the ID prefix must agree with the type. FastAPI uses these models to reject bad requests and document the API.</p>
+  <h3>Why the Protocol matters</h3>
+  <p><code>DeviceRepository</code> in <code>app/repositories/contracts.py</code> is a contract: it lists methods the service expects, without saying how they are implemented. The in-memory and SQLAlchemy repositories both follow that shape. This allows service tests to use fast temporary storage while the application uses SQLite.</p>
+</section>
+
+<section>
+  <div class="eyebrow">04 / Capabilities</div><h2>Features and HTTP Endpoints</h2>
+  <p>An HTTP request has a method (the action), a path (the resource), optional query parameters, and sometimes a JSON body. FastAPI converts these into Python values, validates them, and serializes the result back to JSON.</p>
+  <table><thead><tr><th>Method and path</th><th>Purpose</th><th>Typical result</th></tr></thead><tbody>
+  <tr><td><span class="endpoint">GET /health</span></td><td>Basic application health check.</td><td><code>{"status":"ok"}</code></td></tr>
+  <tr><td><span class="endpoint">POST /auth/login</span></td><td>Validate credentials and issue an expiring access token.</td><td>Bearer token or generic 401; no users are seeded automatically.</td></tr>
+  <tr><td><span class="endpoint">GET /auth/me</span></td><td>Read the current authenticated user's public profile.</td><td>User ID, name, role, active state, and creation time; no password hash.</td></tr>
+  <tr><td><span class="endpoint">POST /auth/users</span></td><td>Create a viewer or admin account; restricted to the active <code>cult_12</code> admin.</td><td>201 with public user details; 403 for other signed-in users; 409 for a duplicate username.</td></tr>
+  <tr><td><span class="endpoint">POST /devices</span></td><td>Register a device; requires JSON fields including ID, name, type, and IPv4 address.</td><td>201 with the saved device; 409 for duplicate ID/IP; 422 for invalid input.</td></tr>
+  <tr><td><span class="endpoint">GET /devices</span></td><td>List devices. Optional: <code>status</code>, <code>device_type</code>, <code>search</code>, <code>limit</code>, <code>offset</code>.</td><td>Sorted JSON list; filters can be combined.</td></tr>
+  <tr><td><span class="endpoint">GET /devices/summary</span></td><td>Count all, online, and offline devices, and list device types.</td><td>One JSON summary object.</td></tr>
+  <tr><td><span class="endpoint">GET /analytics/devices</span></td><td>Read SQL-aggregated device and alert analytics.</td><td>Counts by type/status, alerts per device, repeated-alert devices, and the latest alert per device.</td></tr>
+  <tr><td><span class="endpoint">GET /devices/{device_id}</span></td><td>Read one device.</td><td>Device or 404 if missing; 422 if ID path format is invalid.</td></tr>
+  <tr><td><span class="endpoint">PATCH /devices/{device_id}/status</span></td><td>Change status using a JSON body such as <code>{"status":"offline"}</code>.</td><td>Updated device; a first online-to-offline change also saves an alert.</td></tr>
+  <tr><td><span class="endpoint">GET /devices/{device_id}/probe</span></td><td>Verify the ID exists, then run the simulated probe.</td><td>Device ID, reachable=true, simulated=true.</td></tr>
+  <tr><td><span class="endpoint">GET /alerts</span></td><td>Read saved offline-transition alerts.</td><td>JSON list of alert messages and timestamps.</td></tr>
+  </tbody></table>
+  <p>Device IDs follow <code>RT_001</code> for routers, <code>SW_001</code> for switches, and <code>SRV_001</code> for servers. The number is exactly three digits. IDs are normalized to uppercase. A name cannot be blank and is limited to 100 characters. IP addresses must be valid IPv4 addresses. Only <code>online</code> and <code>offline</code> are accepted statuses.</p>
+  <p>List ordering is by device ID. If <code>offset</code> is supplied without a <code>limit</code>, the service uses a page size of 20. If neither is supplied, all matching devices are returned. The maximum API limit is 100.</p>
+</section>
+
+<section class="page-start">
+  <div class="eyebrow">05 / Follow the code</div><h2>Workflow 1: Register a Device</h2>
+  <p>After an administrator signs in, the API client sends the in-memory bearer token with the request. Viewers do not see device-write controls.</p>
+  <ol><li>The user opens the Add device dialog in <code>frontend/src/DeviceForm.jsx</code>.</li><li>The form checks required text, the ID/type prefix, and IPv4 format in the browser. This gives quick feedback; it is not the final authority.</li><li><code>createDevice()</code> in <code>frontend/src/api.js</code> sends a JSON <code>POST /api/devices</code>.</li><li>During frontend development, <code>frontend/vite.config.js</code> strips the <code>/api</code> prefix and forwards the request to FastAPI at <code>127.0.0.1:8000</code>.</li><li>FastAPI verifies the user and admin role, checks the JSON content type, and validates request data.</li><li>The route's <code>register_device()</code> calls <code>DeviceService.register_device()</code>.</li><li>The service checks for an existing ID and IP, then calls the repository's <code>add_device()</code>.</li><li><code>SQLAlchemyDeviceRepository.add_device()</code> stages a row in the session. The request session commits when the operation completes successfully.</li><li>The response is returned as <code>DeviceResponse</code>. An authenticated UI can then close the dialog and reload the list.</li></ol>
+  <div class="callout">The database has a unique IP index as a final guard. Application-level duplicate checks give a readable error; database constraints protect the data even if two requests race.</div>
+  <h2 style="margin-top:24px">Workflow 2: Change Status and Create an Alert</h2>
+  <ol><li>The client sends <code>PATCH /devices/RT_001/status</code> with a JSON status.</li><li>The route's <code>update_status()</code> calls <code>DeviceService.update_status()</code>.</li><li>The service reads the old device state and asks the repository to update it.</li><li>If the old state was online and the new state is offline, the service calls <code>create_offline_alert()</code> in <code>app/events.py</code>.</li><li>The event helper makes an <code>AlertResponse</code> with a UTC timestamp and asks the repository to save it.</li><li>The device change and alert are staged in the same SQLAlchemy session. They commit together, or a request failure rolls them back together.</li></ol>
+  <p>Changing offline to offline again does not create another alert because no transition happened. Changing offline to online logs the status change but does not create an offline alert. Registering a new device as offline also does not count as a transition.</p>
+</section>
+
+<section>
+  <div class="eyebrow">06 / Supporting behavior</div><h2>Database, Transactions, and Startup</h2>
+  <p><code>app/db/database.py</code> creates the SQLite engine for <code>netpulse.db</code> in the project root and a session factory. A session is a short-lived workspace for reading and writing database rows. The <code>get_session()</code> generator yields it to a request. If the request finishes successfully, it commits. If an exception occurs, it rolls back. Either way, it closes the session.</p>
+  <p><code>app/db/dependencies.py</code> creates a <code>DeviceService</code> with a SQLAlchemy repository for the current request. FastAPI dependency injection supplies the session. This means route functions don't manually open connections.</p>
+  <p><code>app/db/models.py</code> defines three tables: <code>devices</code>, <code>alerts</code>, and <code>users</code>. <code>DeviceRow</code> stores device fields, with device ID as its primary key and a unique index on IP address. <code>AlertRow</code> stores an ID, device ID, message, and timestamp; its device ID is not a declared foreign key. <code>UserRow</code> stores a unique username, password hash field, role, active flag, and UTC creation time. At startup, <code>create_tables()</code> creates missing tables and migrates older device IDs to the current prefix format.</p>
+  <div class="callout warning"><strong>Schema note:</strong> table creation and the ID migration are small-lab conveniences, not a full database migration framework. A production system normally uses versioned migrations and a deliberate backup/upgrade process.</div>
+  <h3>How application startup works</h3>
+  <p><code>app/main.py</code> defines the FastAPI app and a lifespan function. At startup it configures logging and calls <code>create_tables()</code>; then the app serves requests. The <code>/health</code> endpoint is a basic status response, not a deep database readiness check.</p>
+</section>
+
+<section>
+  <div class="eyebrow">06 / Supporting behavior</div><h2>Request IDs, Logs, and Errors</h2>
+  <p>The HTTP middleware <code>trace_request()</code> in <code>app/main.py</code> assigns each request an ID. A client can send <code>X-Request-ID</code> containing 1 to 64 ASCII letters, digits, underscores, or hyphens. If it is absent or invalid, NetPulse generates an ID. The response includes that ID in the same header.</p>
+  <p><code>app/logging_config.py</code> configures structured JSON logs. Each log line is a JSON object with event name, level, timestamp, and—during a request—the request ID. The middleware also logs method, route path, HTTP status, and duration. Service events can record registration, status changes, and alert creation.</p>
+  <p>Known domain errors are translated into useful HTTP responses in <code>app/main.py</code>: duplicate device or IP becomes 409, missing device becomes 404, and invalid input becomes 422. Unexpected errors return a generic 500 response. Trace output is reduced to source filenames, line numbers, and function names rather than raw exception text.</p>
+  <div class="callout"><strong>Logging safety:</strong> known top-level sensitive keys are masked, but the code itself warns that masking is not a substitute for keeping secrets and personal data out of log fields, URLs, and query strings.</div>
+</section>
+
+<section class="page-start">
+  <div class="eyebrow">Learning checkpoint / Hands-on 7</div><h2>Advanced SQLite Analytics</h2>
+  <p><code>GET /analytics/devices</code> uses SQLAlchemy queries in <code>SQLAlchemyDeviceRepository.get_device_analytics()</code>. The endpoint reads existing rows; it does not change devices or alerts. It reports total, online, and offline devices; counts by device type and status; total alerts; per-device alert counts; devices with multiple alerts; and the latest alert for each matching device.</p>
+  <table><thead><tr><th>Concept</th><th>How it is used</th></tr></thead><tbody>
+  <tr><td>COUNT and conditional counts</td><td>Count device and alert rows, and use <code>CASE</code> to count online and offline devices separately.</td></tr>
+  <tr><td>AND / OR</td><td>Combine conditions for status selection and for matching a device with its latest ranked alert.</td></tr>
+  <tr><td>GROUP BY</td><td>Collect rows by device type or device ID before counting them.</td></tr>
+  <tr><td>INNER JOIN</td><td>Match existing devices to alerts when finding repeated-alert devices and their latest alert.</td></tr>
+  <tr><td>LEFT OUTER JOIN</td><td>Keep every device in the per-device count, including devices with zero alerts.</td></tr>
+  <tr><td>HAVING and ORDER BY</td><td>Keep groups with more than one alert, then order counts and latest alerts predictably.</td></tr>
+  <tr><td>Subquery and window function</td><td><code>ROW_NUMBER()</code> ranks alerts by timestamp and then ID per device; rank one selects the latest deterministically.</td></tr>
+  </tbody></table>
+  <pre>SELECT a.device_id, COUNT(*) AS alert_count
+FROM alerts AS a
+JOIN devices AS d ON d.device_id = a.device_id
+GROUP BY a.device_id
+HAVING COUNT(*) &gt; 1;</pre>
+  <p class="small">This illustrative SQL explains the repeated-alert query; the application builds its queries with SQLAlchemy. Since no foreign key is declared, <code>total_alerts</code> includes unmatched alert rows, but device-joined results do not. An empty database returns zero totals and empty lists.</p>
+  <h3>Query plans and demonstration data</h3>
+  <p><code>EXPLAIN QUERY PLAN</code> shows how SQLite executes a query. An isolated sample showed table scans, temporary grouping/sorting, and an automatic covering index for the outer join. No persistent index was added based on that small sample; remeasure representative workloads before changing indexes.</p>
+  <p>The React dashboard currently shows inventory and client-calculated summary cards; an analytics visualization and demo-alert seed/cleanup are <strong>not implemented</strong>. A future seed should use clearly marked alerts, preserve other records, be idempotent and reversible, and follow a verified database backup.</p>
+</section>
+
+<section class="page-start">
+  <div class="eyebrow">Learning checkpoint / Hands-on 9</div><h2>Authentication and Secure Coding</h2>
+  <div class="callout warning"><strong>Current state:</strong> backend login, Argon2 verification, signed JWTs, role enforcement, and a memory-only frontend login are implemented. Accounts are not automatically seeded; an existing account or local provisioning is required to sign in.</div>
+  <h3>User model and safe data shapes</h3>
+  <p><code>users.username</code> has a unique index; <code>role</code> is constrained to <code>admin</code> or <code>viewer</code>; <code>is_active</code> defaults to true; and <code>created_at</code> is restored as UTC when read from SQLite. <code>LoginRequest</code> uses a masked <code>SecretStr</code>; <code>UserResponse</code> does not expose a password or hash. <code>TokenResponse</code> describes the bearer token returned on successful login.</p>
+  <h3>Password hashing versus JWT signing</h3>
+  <p><strong>Password hashing</strong> uses the slow, salted Argon2 algorithm to verify a password against a stored hash without storing the plaintext password. <strong>JWT signing</strong> uses a server secret to authenticate token claims; a signed JWT is not encrypted, so its contents should not contain secrets.</p>
+  <p>Login returns generic credential errors and verifies a dummy hash for unknown users. Tokens use HS256, expire after 30 minutes, and require signed <code>sub</code>, <code>iat</code>, and <code>exp</code> claims. Each request looks up the active user and current role in the database. The signing key comes from <code>JWT_SECRET_KEY</code> or a randomly generated local <code>.jwt_secret</code>; both that file and <code>.env</code> are ignored by Git.</p>
+  <h3>Backend role-based access</h3>
+  <table><thead><tr><th>Operation</th><th>Admin</th><th>Viewer</th><th>Without valid token</th></tr></thead><tbody>
+  <tr><td>Read devices, alerts, analytics</td><td>Allowed</td><td>Allowed</td><td>401</td></tr>
+  <tr><td>Register or update a device</td><td>Allowed</td><td>403</td><td>401</td></tr>
+  <tr><td>Create an account</td><td>Only <code>cult_12</code></td><td>403</td><td>401</td></tr>
+  </tbody></table>
+  <p class="small">A 401 means credentials are missing or invalid; 403 means an authenticated user lacks permission. Malformed JSON may receive 422 before authentication because FastAPI parses the body first. Hiding a button in React is not authorization: FastAPI enforces access. Health, login, and local API documentation remain public.</p>
+  <h3>Frontend, secrets, and operational limits</h3>
+  <p><code>frontend/src/LoginPage.jsx</code> submits credentials and offers an accessible show/hide control. <code>AuthContext.jsx</code> keeps the token and profile in memory, and <code>api.js</code> attaches the bearer token only to same-origin <code>/api</code> requests. Reloading returns to login. A 401 clears the session; a 403 leaves the session active and displays an error. The dashboard hides device-write controls from viewers, while FastAPI enforces access independently.</p>
+  <p>The active <code>cult_12</code> admin can create accounts using the dashboard and select User (stored as the read-only <code>viewer</code> role) or Admin. New passwords must contain at least 12 characters. Other admins cannot create accounts through the API. Local host and database access can separately provision users; there is no automated demo-user seed yet.</p>
+  <p>Pydantic validation, bound SQL parameters, React text escaping, generic errors, and sanitized logs provide useful defenses. Logging masks only selected top-level fields; nested data and external logs need care. CORS permits the configured localhost frontend origins and required methods/headers; the development frontend uses a same-origin Vite proxy. Responses include nosniff, frame denial, and a strict referrer policy. Local HTTP is not production security: HTTPS, managed secret delivery, rate limiting, MFA, token revocation, refresh, and password reset require separate work.</p>
+</section>
+
+<section class="page-start">
+  <div class="eyebrow">07 / Browser application</div><h2>How the Frontend Works</h2>
+  <p><code>frontend/index.html</code> contains the root HTML element. <code>frontend/src/main.jsx</code> starts React and renders <code>App</code>. <code>App.jsx</code> fetches inventory, shows summary counts and a table, manages filters and refresh state, and opens the add-device form.</p>
+  <p>The UI calls only the API helper in <code>api.js</code>. That module builds search/filter query parameters, calls <code>fetch()</code>, parses JSON, and turns API errors into readable messages. The Vite proxy makes the same-origin <code>/api</code> URL work locally while the backend runs on port 8000.</p>
+  <h3>Filtering and loading behavior</h3>
+  <p>When filters are active, <code>App.jsx</code> waits 250 milliseconds after typing before making the request. This is called debouncing: it avoids sending a request for every keystroke. <code>AbortController</code> cancels an older fetch when filters change or a component refreshes. The UI separately tracks initial loading, filtered loading, and errors so the table can remain understandable while requests run.</p>
+  <h3>Adding a device</h3>
+  <p><code>DeviceForm.jsx</code> uses browser form fields and a native dialog. It checks the ID/type combination and IPv4 address, disables submission while sending, and displays server errors. Once creation succeeds, it calls the parent's <code>onCreated</code> callback; the parent closes the dialog and reloads the inventory.</p>
+  <h3>Styles</h3>
+  <p><code>frontend/src/index.css</code> sets global font and base styles. <code>frontend/src/App.css</code> styles the sidebar, summary, device table, dialog, notices, loading states, and mobile layouts. Lucide icons come from <code>lucide-react</code>.</p>
+  <div class="callout">The dashboard summary is computed from the currently loaded device list in React. The API also has <code>GET /devices/summary</code>, which independently calculates counts in the backend service.</div>
+</section>
+
+<section>
+  <div class="eyebrow">08 / Source tour</div><h2>File-by-File Guide: Backend</h2>
+  <table><thead><tr><th>File</th><th>What it contains / where to look</th></tr></thead><tbody>
+  <tr><td class="file">app/main.py</td><td>Creates the FastAPI application, startup lifespan, router registration, request-ID middleware, exception handlers, and <code>health()</code>.</td></tr>
+  <tr><td class="file">app/models.py</td><td>Pydantic API models and validation: <code>DeviceCreate</code>, <code>DeviceResponse</code>, <code>StatusUpdate</code>, <code>AlertResponse</code>, <code>DeviceSummary</code>, <code>ProbeResponse</code>; ID prefixes, blank-field, and type-specific format checks.</td></tr>
+  <tr><td class="file">app/schemas.py</td><td>Login and account-creation requests, plus user-profile and token responses that avoid exposing password hashes.</td></tr>
+  <tr><td class="file">app/auth.py</td><td>Bearer-token authentication, active-user lookup, and admin authorization dependencies.</td></tr>
+  <tr><td class="file">app/security.py</td><td>Argon2 password helpers and signed JWT creation and validation.</td></tr>
+  <tr><td class="file">app/config.py</td><td>Signing-key and CORS configuration, including a generated private local key when needed.</td></tr>
+  <tr><td class="file">app/routes/auth.py</td><td>Public login, authenticated profile, and account creation restricted to the <code>cult_12</code> admin.</td></tr>
+  <tr><td class="file">app/routes/devices.py</td><td>HTTP contract: authentication and admin dependencies, JSON media-type validation, probe existence check, and device, alert, and analytics endpoints.</td></tr>
+  <tr><td class="file">app/services/device_service.py</td><td>Business rules in <code>DeviceService</code>: registration, duplicate handling, filtering/sorting/pagination, summary, lookup, status updates, offline alert trigger, and alert listing. Defines the three domain exceptions.</td></tr>
+  <tr><td class="file">app/services/probe.py</td><td><code>simulate_device_probe()</code>: async 0.2-second wait, then a deterministic simulated result. No network request.</td></tr>
+  <tr><td class="file">app/events.py</td><td><code>create_offline_alert()</code> creates a timestamped alert and hands it to the repository.</td></tr>
+  <tr><td class="file">app/logging_config.py</td><td>JSON logger configuration, request identifier validation, safe device IDs, sensitive top-level field masking, and stack-frame sanitization.</td></tr>
+  <tr><td class="file">app/db/database.py</td><td>SQLAlchemy base, SQLite engine, session factory, and <code>get_session()</code> transaction/cleanup generator.</td></tr>
+  <tr><td class="file">app/db/dependencies.py</td><td><code>get_device_service()</code> wires the request's database session to the SQLAlchemy repository and service.</td></tr>
+  <tr><td class="file">app/db/models.py</td><td><code>DeviceRow</code>, <code>AlertRow</code>, <code>UserRow</code>, UTC timestamps, table creation, indexes, and legacy ID migration.</td></tr>
+  <tr><td class="file">app/repositories/contracts.py</td><td><code>DeviceRepository</code> Protocol, the storage methods the service needs.</td></tr>
+  <tr><td class="file">app/repositories/sqlalchemy_device_repository.py</td><td>SQLite-backed device and alert storage plus read-only grouped analytics queries.</td></tr>
+  <tr><td class="file">app/repositories/device_repository.py</td><td><code>InMemoryDeviceRepository</code> for temporary data. Returns copies and stores no data after the process ends; useful in unit tests.</td></tr>
+  <tr><td class="file">app/__init__.py</td><td>Marks <code>app</code> as a Python package.</td></tr>
+  <tr><td class="file">app/db/__init__.py</td><td>Package marker and short description for database code.</td></tr>
+  <tr><td class="file">app/routes/__init__.py</td><td>Package marker and short description for HTTP routes.</td></tr>
+  <tr><td class="file">app/repositories/__init__.py</td><td>Package marker and short description for repository code.</td></tr>
+  <tr><td class="file">app/services/__init__.py</td><td>Package marker and short description for service code.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="page-start">
+  <div class="eyebrow">08 / Source tour</div><h2>File-by-File Guide: UI, Tests, and Tools</h2>
+  <table><thead><tr><th>File</th><th>What it contains / where to look</th></tr></thead><tbody>
+  <tr><td class="file">frontend/src/App.jsx</td><td>Main dashboard, inventory fetches, counts, filters, refresh, loading/error states, and opening/closing <code>DeviceForm</code>.</td></tr>
+  <tr><td class="file">frontend/src/DeviceForm.jsx</td><td>Add-device dialog, client-side validation, submit flow, and callbacks to the dashboard.</td></tr>
+  <tr><td class="file">frontend/src/UserForm.jsx</td><td>Account creation dialog with user/admin selection and password confirmation.</td></tr>
+  <tr><td class="file">frontend/src/api.js</td><td>Central API client with in-memory bearer token, login/profile, inventory, device creation, and status update requests.</td></tr>
+  <tr><td class="file">frontend/src/AuthContext.jsx</td><td>In-memory authentication state, login/profile loading, and logout on unauthorized responses.</td></tr>
+  <tr><td class="file">frontend/src/auth-context.js</td><td>Shared React context object used by the provider and authentication hook.</td></tr>
+  <tr><td class="file">frontend/src/LoginPage.jsx</td><td>Accessible responsive login form with generic errors and show/hide password control.</td></tr>
+  <tr><td class="file">frontend/src/useAuth.js</td><td>Hook for consuming the authentication context.</td></tr>
+  <tr><td class="file">frontend/src/main.jsx</td><td>React entry point. Creates the root and renders <code>App</code> inside <code>StrictMode</code>.</td></tr>
+  <tr><td class="file">frontend/src/index.css</td><td>Global CSS reset, base font, body sizing, and focus/disabled button styles.</td></tr>
+  <tr><td class="file">frontend/src/App.css</td><td>Dashboard component styles and responsive layouts.</td></tr>
+  <tr><td class="file">frontend/src/LoginPage.css</td><td>Login screen styling and reduced-motion behavior.</td></tr>
+  <tr><td class="file">frontend/index.html</td><td>Browser document, page title, root element, and module entry reference.</td></tr>
+  <tr><td class="file">frontend/vite.config.js</td><td>Vite React plugin and local <code>/api</code> proxy to FastAPI.</td></tr>
+  <tr><td class="file">frontend/package.json</td><td>Frontend dependencies and <code>dev</code>, <code>build</code>, <code>lint</code>, and <code>preview</code> commands.</td></tr>
+  <tr><td class="file">frontend/package-lock.json</td><td>Exact dependency resolution for repeatable npm installs.</td></tr>
+  <tr><td class="file">frontend/.oxlintrc.json</td><td>Oxlint React rules, including a hooks rule.</td></tr>
+  <tr><td class="file">frontend/.gitignore</td><td>Ignores installed packages, build output, logs, local files, and editor/OS files.</td></tr>
+  <tr><td class="file">frontend/README.md</td><td>Short dashboard startup instructions.</td></tr>
+  <tr><td class="file">tests/test_device_service.py</td><td>Unit tests for service behavior using in-memory storage: duplicates, missing IDs, summary, alert transitions, and simulated probe.</td></tr>
+  <tr><td class="file">tests/test_sqlalchemy_device_repository.py</td><td>SQLite integration tests for persistence, migration, transactions, and analytics.</td></tr>
+  <tr><td class="file">tests/test_logging.py</td><td>HTTP integration tests: request IDs, structured logs, redaction, concurrent context, validation, filtering, pagination, and API responses.</td></tr>
+  <tr><td class="file">tests/test_auth.py</td><td>Authentication, token validation, role permissions, CORS, security headers, safe user provisioning, schema constraints, and preservation tests.</td></tr>
+  <tr><td class="file">scripts/seed_devices.py</td><td>Creates up to 15 demonstration devices. <code>seed_devices()</code> skips existing names/IPs and chooses unused typed IDs; <code>main()</code> creates tables and runs it.</td></tr>
+  <tr><td class="file">scripts/create_user.py</td><td>Creates an individual active user using a hidden local password prompt, Argon2 hashing, and duplicate protection.</td></tr>
+  <tr><td class="file">examples/async_probe_demo.py</td><td>Compares sequential versus concurrent simulated probes with <code>asyncio.gather()</code>.</td></tr>
+  <tr><td class="file">examples/sqlite_crud_demo.py</td><td>Intended create/read/update/delete walkthrough using a temporary SQLite database.</td></tr>
+  <tr><td class="file">examples/__init__.py</td><td>Marks the examples folder as a Python package.</td></tr>
+  <tr><td class="file">README.md</td><td>Project setup, run commands, API overview, architecture notes, logging guidance, and limitations.</td></tr>
+  <tr><td class="file">SECURITY_ASSESSMENT.md</td><td>Current security findings, existing scoped controls, and areas requiring review.</td></tr>
+  <tr><td class="file">requirements.txt</td><td>Python runtime and test dependencies: FastAPI, Uvicorn, Pydantic, SQLAlchemy, structlog, httpx, and pytest.</td></tr>
+  <tr><td class="file">.gitignore</td><td>Excludes Python virtual environments/cache files and the local <code>netpulse.db</code>.</td></tr>
+  </tbody></table>
+  <p class="small">Generated files such as Python bytecode, pytest cache, the local SQLite database, installed frontend packages, and build output are not source-code modules and are intentionally not described as hand-written project logic.</p>
+</section>
+
+<section>
+  <div class="eyebrow">09 / Try it locally</div><h2>Run, Explore, and Test</h2>
+  <h3>Backend</h3>
+  <pre>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --no-access-log</pre>
+  <p>Open <code>http://127.0.0.1:8000/docs</code> for FastAPI's interactive API page. The API schema is available at <code>/openapi.json</code>.</p>
+  <h3>Frontend</h3>
+  <pre>cd frontend
+npm install
+npm run dev</pre>
+  <p>Open the Vite URL printed in the terminal. The backend must also be running for API calls to work. Use <code>npm run build</code> for a production build and <code>npm run lint</code> for lint checks.</p>
+  <h3>Tests and sample data</h3>
+  <pre>python -m pytest -q
+python scripts/seed_devices.py
+python -m scripts.create_user cult_12 --role admin</pre>
+  <p>The device seed script skips matching demo names or IP addresses and does not overwrite existing records. The user command prompts for a fresh password without echoing it and refuses to overwrite an existing account. The SQLite database lives in the project root as <code>netpulse.db</code>. Tests use isolated temporary databases.</p>
+  <h3>Recorded validation and backup</h3>
+  <p>At the 4 December 2026 Step 1 checkpoint, the baseline was 42 passing tests; after adding isolated schema and preservation coverage, 43 tests passed with one Starlette/httpx deprecation warning. The frontend build succeeded and <code>git diff --check</code> reported no tracked whitespace errors. A browser check exercised account creation with mocked responses; real-account browser checks remain pending.</p>
+  <p>A read-only check at that checkpoint found 22 devices, 2 alerts, and 2 users; these are observed counts, not fixed requirements or a before-and-after comparison. No schema changes were made during this checkpoint. Back up SQLite using its online backup API before future schema changes, keep backups private, and exclude databases and secrets from source archives.</p>
+  <p>Later lab steps, including repeatable demo-user seeding and real admin/viewer browser verification, remain pending. No new security scanner was installed or run for this checkpoint.</p>
+  <h3>Good first code-reading path</h3>
+  <ol><li>Read <code>app/models.py</code> to learn the data shapes.</li><li>Read <code>app/routes/devices.py</code> to see the API boundary.</li><li>Follow one route into <code>app/services/device_service.py</code>.</li><li>Follow its storage call into <code>app/repositories/sqlalchemy_device_repository.py</code>.</li><li>Look at the same behavior in the tests.</li><li>For the screen, start at <code>frontend/src/main.jsx</code>, then follow <code>App.jsx</code> to <code>api.js</code>.</li></ol>
+</section>
+
+<section class="page-start">
+  <div class="eyebrow">10 / Engineering notes</div><h2>Limits and Sensible Next Steps</h2>
+  <table><thead><tr><th>Current behavior or limit</th><th>Why it matters / possible next step</th></tr></thead><tbody>
+  <tr><td>Probe is simulated and always reports reachable.</td><td>It cannot discover real outages. A real monitoring feature needs an explicit probe strategy, timeouts, safe network policy, and tests for failures.</td></tr>
+  <tr><td>List, summary, and search currently load all devices from the repository before filtering/paging in Python.</td><td>Simple for a lab-sized inventory; large inventories should push filters, ordering, counts, and pagination into SQL.</td></tr>
+  <tr><td>Status changes are user/API-driven, not scheduled monitoring results.</td><td>There is no background polling worker or automatic status detection yet.</td></tr>
+  <tr><td>SQLite and create-tables-at-startup are lab choices.</td><td>Use a proper migration tool and a production database/backup plan if deployment needs it.</td></tr>
+  <tr><td>The dashboard table shows current inventory; alert listing is available from the API.</td><td>A richer UI could add an alert view and use the backend summary endpoint.</td></tr>
+  <tr><td>Backend analytics and role-based access and frontend login exist, but dashboard analytics and automated demo-user seeding do not.</td><td>Use an existing account or provision one locally before sign-in. Preserve existing data and back up SQLite before schema changes.</td></tr>
+  <tr><td>README describes transaction behavior as status and alert saved together.</td><td>This is backed by the request session and tests; preserve the single-session transaction if alert handling is changed.</td></tr>
+  </tbody></table>
+  <h3>Security and operations reminders</h3>
+  <ul><li>Do not put secrets in device names, URL paths, query strings, or logs.</li><li>Request IDs help correlate log events; they are not authentication tokens.</li><li>Frontend login and local account provisioning are implemented; automated demo-user seeding remains pending.</li><li>Do not expose a development server directly to an untrusted network.</li><li>For production, add HTTPS, secret management, rate limiting, database migration/backup plans, monitoring, and deliberate network probe safeguards.</li></ul>
+</section>
+
+<section>
+  <div class="eyebrow">11 / Quick reference</div><h2>Glossary</h2>
+  <table><thead><tr><th>Term</th><th>Meaning in plain English</th></tr></thead><tbody>
+  <tr><td>API</td><td>A defined way for one program to request data or actions from another.</td></tr>
+  <tr><td>Endpoint / route</td><td>One API operation, identified by an HTTP method and URL path.</td></tr>
+  <tr><td>Request / response</td><td>The message a client sends / the result the server sends back.</td></tr>
+  <tr><td>JSON</td><td>A common text format for structured data sent over APIs.</td></tr>
+  <tr><td>Validation</td><td>Checking that supplied values have an allowed shape and meaning.</td></tr>
+  <tr><td>ORM</td><td>Object-relational mapper: lets Python code work with database rows as objects. NetPulse uses SQLAlchemy.</td></tr>
+  <tr><td>Repository</td><td>A component that hides how data is stored behind a small set of methods.</td></tr>
+  <tr><td>Transaction</td><td>A group of database changes treated as one unit: all commit, or all roll back.</td></tr>
+  <tr><td>Dependency injection</td><td>A framework supplies a function's required objects, such as a service or database session.</td></tr>
+  <tr><td>Middleware</td><td>Code that runs around many HTTP requests, such as request tracing.</td></tr>
+  <tr><td>HTTP status code</td><td>A number summarizing the result: 200 success, 201 created, 404 missing, 409 conflict, 422 invalid input, 500 unexpected server error.</td></tr>
+  <tr><td>Debounce</td><td>Wait briefly after user typing stops before running a search request.</td></tr>
+  <tr><td>Idempotent</td><td>Safe to repeat without duplicating or damaging the intended result. The seed script is designed this way.</td></tr>
+  <tr><td>Authentication / authorization</td><td>Verifying who a user is / deciding what that user may do.</td></tr>
+  <tr><td>Argon2 / JWT</td><td>The password-hashing algorithm / signed token format used by the backend authentication layer.</td></tr>
+  <tr><td>JOIN / GROUP BY / HAVING</td><td>Combine related rows / group them for aggregates / filter the grouped results.</td></tr>
+  <tr><td>ASGI</td><td>Python's asynchronous server interface. Uvicorn serves the FastAPI app through it.</td></tr>
+  </tbody></table>
+  <div class="cover-band"><strong>The main idea to carry forward</strong><br>Routes speak HTTP. Services enforce the rules. Repositories handle storage. Models define valid data. Tests show the expected behavior. Follow those links across files and the project becomes much easier to understand.</div>
+</section>
+</main></body>
+</html>
